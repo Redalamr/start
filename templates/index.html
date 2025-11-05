@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GreenAI - Eco-Friendly Summarization</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#333}
+    .container{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:800px;width:100%;padding:40px}
+    .header{text-align:center;margin-bottom:30px}
+    .header h1{color:#1e3c72;font-size:32px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+    .header .logo{font-size:40px}
+    .header p{color:#666;font-size:14px}
+    .badge{display:inline-block;background:#10b981;color:#fff;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:600;margin-top:8px}
+    .form-group{margin-bottom:20px}
+    label{display:block;font-weight:600;margin-bottom:8px;color:#333;font-size:14px}
+    textarea{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;min-height:120px;transition:border-color .2s}
+    textarea:focus{outline:none;border-color:#2a5298}
+    .char-counter{text-align:right;font-size:12px;color:#666;margin-top:4px}
+    .mode-selector{display:flex;gap:15px;margin-bottom:20px;padding:15px;background:#f9fafb;border-radius:8px}
+    .mode-option{flex:1}
+    .mode-option input[type=radio]{display:none}
+    .mode-label{display:block;padding:12px;border:2px solid #e5e7eb;border-radius:8px;cursor:pointer;text-align:center;transition:.2s;background:#fff}
+    .mode-label:hover{border-color:#2a5298}
+    .mode-option input[type=radio]:checked+.mode-label{border-color:#2a5298;background:#eff6ff;font-weight:600}
+    .mode-label .mode-title{font-size:14px;color:#333;margin-bottom:4px}
+    .mode-label .mode-desc{font-size:11px;color:#666}
+    .submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s}
+    .submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 20px rgba(16,185,129,.3)}
+    .submit-btn:disabled{background:#9ca3af;cursor:not-allowed}
+    .loading{text-align:center;padding:20px;display:none}
+    .spinner{border:3px solid #f3f4f6;border-top:3px solid #2a5298;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 10px}
+    @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+    .result{display:none;margin-top:30px;padding:20px;background:#f9fafb;border-radius:8px;border-left:4px solid #10b981}
+    .result h3{color:#1e3c72;margin-bottom:15px;font-size:18px}
+    .summary-text{background:#fff;padding:15px;border-radius:6px;font-size:16px;line-height:1.6;color:#333;margin-bottom:15px;border:1px solid #e5e7eb}
+    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    .metric-card{background:#fff;padding:12px;border-radius:6px;border:1px solid #e5e7eb}
+    .metric-label{font-size:11px;color:#666;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+    .metric-value{font-size:20px;font-weight:700;color:#1e3c72}
+    .metric-unit{font-size:12px;color:#666;font-weight:400}
+    .error{display:none;padding:15px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#dc2626;margin-top:15px}
+    .info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:20px;font-size:13px;color:#1e40af}
+    .info-box strong{display:block;margin-bottom:4px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><span class="logo"></span>GreenSUMM</h1>
+      <p>Ultra-Optimized Summarization API</p>
+      <span class="badge">Design4Green - èquipe 11</span>
+    </div>
+
+    <div class="info-box">
+      <strong>⚡ Pythia-70M Model</strong>
+      Generates 10-15 word summaries in English with minimal energy consumption. Together let's save our planet and be responsible
+    </div>
+
+    <form id="summaryForm">
+      <div class="form-group">
+        <label for="inputText">Enter text to summarize</label>
+        <textarea id="inputText" name="text" placeholder="Enter your text here (max 4000 characters)..." maxlength="4000" required></textarea>
+        <div class="char-counter" id="charCounter">0 / 4000 characters</div>
+      </div>
+
+      <div class="form-group">
+        <label>Mode Selection</label>
+        <div class="mode-selector">
+          <div class="mode-option">
+            <input type="radio" id="baseline" name="mode" value="false" checked>
+            <label for="baseline" class="mode-label">
+              <div class="mode-title">📊 Baseline</div>
+              <div class="mode-desc">FP32, no optimizations</div>
+            </label>
+          </div>
+          <div class="mode-option">
+            <input type="radio" id="optimized" name="mode" value="true">
+            <label for="optimized" class="mode-label">
+              <div class="mode-title">⚡ Optimized</div>
+              <div class="mode-desc">INT8/FP16 + GPU acceleration</div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Generate Summary</button>
+    </form>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Generating summary...</p>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="result" id="result">
+      <h3>✨ Summary Result</h3>
+      <div class="summary-text" id="summaryText"></div>
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">Energy</div>
+          <div class="metric-value"><span id="energyValue">0</span><span class="metric-unit">Wh</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Latency</div>
+          <div class="metric-value"><span id="latencyValue">0</span><span class="metric-unit">ms</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Mode</div>
+          <div class="metric-value" id="modeValue">-</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Device</div>
+          <div class="metric-value" id="deviceValue">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var doc = document;
+    var form = doc.getElementById("summaryForm");
+    var inputText = doc.getElementById("inputText");
+    var charCounter = doc.getElementById("charCounter");
+    var submitBtn = doc.getElementById("submitBtn");
+    var loading = doc.getElementById("loading");
+    var result = doc.getElementById("result");
+    var errorBox = doc.getElementById("error");
+    var optimizedFlag = false;
+
+    inputText.addEventListener("input", function () {
+      var count = inputText.value.length;
+      charCounter.textContent = count + " / 4000 characters";
+      charCounter.style.color = count > 3800 ? "#dc2626" : "#666";
+    });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var text = (inputText.value || "").trim();
+      var modeEl = doc.querySelector('input[name="mode"]:checked');
+      optimizedFlag = modeEl && modeEl.value === "true";
+
+      if (!text) {
+        showError("Please enter some text to summarize");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      loading.style.display = "block";
+      result.style.display = "none";
+      errorBox.style.display = "none";
+
+      fetch("/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text, optimized: optimizedFlag })
+      })
+      .then(function (res) {
+        if (!res.ok) {
+          // Try to parse JSON error; otherwise throw generic
+          return res.json().then(function (j) {
+            throw new Error(j && j.error ? j.error : "Request failed");
+          }).catch(function () {
+            throw new Error("Request failed");
+          });
+        }
+        return res.json();
+      })
+      .then(displayResult)
+      .catch(function (err) { showError(err && err.message ? err.message : "Unexpected error"); })
+      .finally(function () {
+        submitBtn.disabled = false;
+        loading.style.display = "none";
+      });
+    });
+
+    function safeFixed(x, digits, fallback) {
+      var n = Number(x);
+      if (!isFinite(n)) return fallback;
+      try { return n.toFixed(digits); } catch (e) { return fallback; }
+    }
+
+    function displayResult(data) {
+      var summary = (data && typeof data.summary === "string") ? data.summary : "";
+      doc.getElementById("summaryText").textContent = summary;
+
+      var eWh = safeFixed(data && data.energy_wh, 6, "0.000000");
+      var ms = safeFixed(data && data.latency_ms, 2, "0.00");
+      doc.getElementById("energyValue").textContent = eWh;
+      doc.getElementById("latencyValue").textContent = ms;
+
+      var mode = (data && typeof data.mode === "string") ? data.mode : (optimizedFlag ? "optimized" : "baseline");
+      var modePretty = mode.charAt(0).toUpperCase() + mode.slice(1);
+      doc.getElementById("modeValue").textContent = modePretty;
+
+      var device = (data && typeof data.device === "string" && data.device) ? data.device : "CPU";
+      doc.getElementById("deviceValue").textContent = device.toUpperCase();
+
+      result.style.display = "block";
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function showError(msg) {
+      errorBox.textContent = "Error: " + msg;
+      errorBox.style.display = "block";
+      errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }());
+  </script>
+</body>
+</html>

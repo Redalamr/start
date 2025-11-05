@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Flask
+instance/
+
+# CodeCarbon
+emissions.csv
+
+# Models cache
+models/
+*.bin
+*.safetensors
